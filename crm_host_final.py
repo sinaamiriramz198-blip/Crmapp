@@ -3969,11 +3969,27 @@ def run_music_bot():
             except Exception as e:
                 await event.reply("خطا: %s" % e)
 
+        @client.on_message(incoming=True)
+        async def _log_any(event):
+            # فقط برای عیب‌یابی: آیدی فرستنده‌ی پیام‌های پی‌وی رو توی لاگ می‌نویسه
+            try:
+                if event.is_private:
+                    log("music bot: private message from id =", event.sender_id,
+                        "| expected owner id =", owner_id,
+                        "| MATCH" if event.sender_id == owner_id else "| NO MATCH")
+            except Exception:
+                pass
+
         def _no_interactive_login():
             raise RuntimeError("selfbot.session معتبر نیست؛ دوباره روی گوشی لاگین کن و فایل جدید را آپلود کن")
 
         async def amain():
             await client.start(phone, code_callback=_no_interactive_login)
+            try:
+                me = await client.get_me()
+                log("music bot: logged in as id =", me.get("id"), "| owner id =", owner_id)
+            except Exception as e:
+                log("music bot: get_me failed:", repr(e))
             log("music bot: running")
             await client.run_until_disconnected()
 
